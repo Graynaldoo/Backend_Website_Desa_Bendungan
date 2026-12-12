@@ -1,0 +1,49 @@
+{
+  "potensiUnggulan": [
+    {
+      "slug": "beras-organik-bendungan",
+      "name": "Beras Organik Bendungan",
+      "category": "Pertanian & Pengairan",
+      "dusun": "Dusun Patoman",
+      "excerpt": "Budidaya padi organik tanpa pestisida kimia dengan aroma wangi pulen dan sertifikasi mutu.",
+      "image_url": "https://images.unsplash.com/photo-1536632626784-67570b74964f?auto=format&fit=crop&w=900&q=80",
+      "featured": true
+    },
+    {
+      "slug": "umkm-kerajinan-kayu-kanaya",
+      "name": "UMKM Kerajinan Kayu \"Kanaya\"",
+      "category": "UMKM Kerajinan",
+      "dusun": "Dusun Krajan",
+      "excerpt": "Produksi kerajinan kayu fungsional seperti nampan, tampah/anyaman, dan peralatan dapur.",
+      "image_url": "https://images.unsplash.com/photo-1504148455328-c376907d081c?auto=format&fit=crop&w=900&q=80",
+      "featured": true
+    },
+    {
+      "slug": "perairan-irigasi-dam-paingan",
+      "name": "Perairan Irigasi Dam Paingan",
+      "category": "Pertanian & Pengairan",
+      "dusun": "Dusun Patoman",
+      "excerpt": "Infrastruktur bendungan dan saluran irigasi teknis yang mengaliri kawasan lahan pertanian.",
+      "image_url": "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=900&q=80",
+      "featured": true
+    }
+  ],
+  "beritaTerbaru": [
+    {
+      "slug": "musyawarah-bpd-menyepakati-rancangan-apbdesa-tahun-2027",
+      "title": "Musyawarah BPD Menyepakati Rancangan APBDesa Tahun 2027",
+      "category": "Pemerintahan & BPD",
+      "published_label": "21 Februari 2026",
+      "excerpt": "Pembahasan kesepakatan bersama antara Pemerintah Desa dan BPD mengenai rancangan anggaran.",
+      "image_url": "https://images.unsplash.com/photo-1517048676732-d65bc937f952?auto=format&fit=crop&w=900&q=80"
+    },
+    {
+      "slug": "kegiatan-posyandu-ilp-pos-1-desa-bendungan",
+      "title": "Kegiatan Posyandu ILP Pos 1 Desa Bendungan",
+      "category": "Kesehatan & Sosial",
+      "published_label": "01 Desember 2025",
+      "excerpt": "Pelayanan kesehatan terpadu meliputi layanan balita, ibu hamil, usia produktif, dan warga lansia.",
+      "image_url": "https://images.unsplash.com/photo-1576091160550-2173dba999ef?auto=format&fit=crop&w=900&q=80"
+    }
+  ]
+}
