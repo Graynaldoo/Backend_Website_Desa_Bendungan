@@ -315,6 +315,78 @@ app.delete('/api/agenda/:id', requireAdminAuth, async (req, res) => {
   }
 });
 
+// --- PESAN KONTAK WARGA ---
+app.get('/api/pesan', requireAdminAuth, async (_req, res) => {
+  if (!USE_POSTGRES) {
+    return res.json(readDb().pesan || []);
+  }
+  try {
+    const { rows } = await pool.query(
+      `SELECT id, nama, email, subjek, pesan, created_at
+       FROM pesan_kontak
+       ORDER BY created_at DESC, id DESC`
+    );
+    return res.json(rows);
+  } catch {
+    return res.status(500).json({ message: 'Gagal membaca pesan warga dari PostgreSQL.' });
+  }
+});
+
+app.post('/api/pesan', async (req, res) => {
+  const { nama, email, subjek, pesan } = req.body || {};
+  if (!String(nama || '').trim() || !String(email || '').trim() || !String(pesan || '').trim()) {
+    return res.status(400).json({ message: 'Nama, kontak, dan isi pesan wajib diisi.' });
+  }
+
+  if (!USE_POSTGRES) {
+    const db = readDb();
+    if (!Array.isArray(db.pesan)) db.pesan = [];
+    const item = {
+      id: Date.now(),
+      nama: String(nama).trim(),
+      email: String(email).trim(),
+      subjek: String(subjek || 'Layanan Umum').trim(),
+      pesan: String(pesan).trim(),
+      created_at: new Date().toISOString(),
+    };
+    db.pesan.unshift(item);
+    writeDb(db);
+    return res.status(201).json(item);
+  }
+
+  try {
+    const { rows } = await pool.query(
+      `INSERT INTO pesan_kontak (nama, email, subjek, pesan)
+       VALUES ($1, $2, $3, $4)
+       RETURNING id, nama, email, subjek, pesan, created_at`,
+      [
+        String(nama).trim(),
+        String(email).trim(),
+        String(subjek || 'Layanan Umum').trim(),
+        String(pesan).trim(),
+      ]
+    );
+    return res.status(201).json(rows[0]);
+  } catch {
+    return res.status(500).json({ message: 'Gagal menyimpan pesan warga ke PostgreSQL.' });
+  }
+});
+
+app.delete('/api/pesan/:id', requireAdminAuth, async (req, res) => {
+  if (!USE_POSTGRES) {
+    const db = readDb();
+    db.pesan = (db.pesan || []).filter((i) => String(i.id) !== String(req.params.id));
+    writeDb(db);
+    return res.json({ ok: true });
+  }
+  try {
+    await pool.query('DELETE FROM pesan_kontak WHERE id = $1', [req.params.id]);
+    return res.json({ ok: true });
+  } catch {
+    return res.status(500).json({ message: 'Gagal menghapus pesan warga.' });
+  }
+});
+
 const PORT = process.env.PORT || 5000;
 app.listen(PORT, () => {
   console.log(`Bendungan API berjalan di http://localhost:${PORT} (DB: ${USE_POSTGRES ? 'PostgreSQL' : 'JSON fallback'})`);

@@ -40,14 +40,6 @@ CREATE TABLE IF NOT EXISTS agenda_desa (
   created_at TIMESTAMP DEFAULT NOW()
 );
 
-CREATE TABLE IF NOT EXISTS galeri_foto (
-  id SERIAL PRIMARY KEY,
-  title VARCHAR(180) NOT NULL,
-  category VARCHAR(100),
-  image_url TEXT NOT NULL,
-  created_at TIMESTAMP DEFAULT NOW()
-);
-
 CREATE TABLE IF NOT EXISTS pelayanan_warga (
   id SERIAL PRIMARY KEY,
   layanan VARCHAR(180) NOT NULL,
