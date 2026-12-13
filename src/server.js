@@ -13,11 +13,34 @@ const DB_PATH = path.join(__dirname, '../data/db.json');
 
 const ADMIN_EMAIL = (process.env.ADMIN_EMAIL || '').trim().toLowerCase();
 const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || '';
+const SESSION_SECRET = process.env.SESSION_SECRET || ADMIN_PASSWORD || '';
 const USE_POSTGRES = Boolean(process.env.DATABASE_URL);
 
-// Token sesi acak di memori (berlaku 12 jam)
-const activeSessions = new Map();
 const SESSION_TTL_MS = 12 * 60 * 60 * 1000;
+
+function createSessionToken(email) {
+  const payload = Buffer.from(
+    JSON.stringify({ email, exp: Date.now() + SESSION_TTL_MS })
+  ).toString('base64url');
+  const sig = crypto.createHmac('sha256', SESSION_SECRET).update(payload).digest('base64url');
+  return `${payload}.${sig}`;
+}
+
+function verifySessionToken(token) {
+  if (!token || !SESSION_SECRET) return null;
+  const parts = String(token).split('.');
+  if (parts.length !== 2) return null;
+  const [payload, sig] = parts;
+  const expectedSig = crypto.createHmac('sha256', SESSION_SECRET).update(payload).digest('base64url');
+  if (!safeEqual(sig, expectedSig)) return null;
+  try {
+    const data = JSON.parse(Buffer.from(payload, 'base64url').toString('utf8'));
+    if (!data || !data.exp || Date.now() > data.exp) return null;
+    return data;
+  } catch {
+    return null;
+  }
+}
 
 function readDb() {
   try {
@@ -27,7 +50,7 @@ function readDb() {
   } catch {
     // Abaikan error baca file fallback
   }
-  return { potensi: [], berita: [], agenda: [] };
+  return { potensi: [], berita: [], agenda: [], pesan: [] };
 }
 
 function writeDb(data) {
@@ -45,21 +68,23 @@ function safeEqual(a, b) {
 function requireAdminAuth(req, res, next) {
   const authHeader = req.headers.authorization || '';
   const token = authHeader.startsWith('Bearer ') ? authHeader.slice(7).trim() : '';
-  const expiresAt = activeSessions.get(token);
+  const session = verifySessionToken(token);
 
-  if (!token || !expiresAt || Date.now() > expiresAt) {
-    activeSessions.delete(token);
+  if (!session) {
     return res.status(401).json({ message: 'Sesi admin tidak valid atau sudah berakhir.' });
   }
+  req.adminUser = session;
   return next();
 }
 
 function toSlug(text) {
-  return String(text || 'item')
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-|-$/g, '')
-    .slice(0, 140) || `item-${Date.now()}`;
+  return (
+    String(text || 'item')
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-|-$/g, '')
+      .slice(0, 140) || `item-${Date.now()}`
+  );
 }
 
 const allowedOrigins = (process.env.CORS_ORIGIN || 'http://localhost:5173')
@@ -95,7 +120,7 @@ app.get('/api/health', async (_req, res) => {
 app.post('/api/auth/login', (req, res) => {
   if (!ADMIN_EMAIL || !ADMIN_PASSWORD) {
     return res.status(503).json({
-      message: 'Konfigurasi ADMIN_EMAIL dan ADMIN_PASSWORD belum diatur di file .env server.',
+      message: 'Konfigurasi ADMIN_EMAIL dan ADMIN_PASSWORD belum diatur di environment server.',
     });
   }
 
@@ -103,8 +128,7 @@ app.post('/api/auth/login', (req, res) => {
   const cleanEmail = String(email || '').trim().toLowerCase();
 
   if (safeEqual(cleanEmail, ADMIN_EMAIL) && safeEqual(password || '', ADMIN_PASSWORD)) {
-    const token = crypto.randomBytes(32).toString('hex');
-    activeSessions.set(token, Date.now() + SESSION_TTL_MS);
+    const token = createSessionToken(ADMIN_EMAIL);
     return res.json({
       token,
       user: { name: 'Operator Desa Bendungan', email: ADMIN_EMAIL },
@@ -113,9 +137,7 @@ app.post('/api/auth/login', (req, res) => {
   return res.status(401).json({ message: 'Email atau kata sandi admin salah.' });
 });
 
-app.post('/api/auth/logout', requireAdminAuth, (req, res) => {
-  const token = (req.headers.authorization || '').slice(7).trim();
-  activeSessions.delete(token);
+app.post('/api/auth/logout', requireAdminAuth, (_req, res) => {
   res.json({ ok: true });
 });
 
@@ -132,7 +154,7 @@ app.get('/api/potensi', async (_req, res) => {
        ORDER BY id DESC`
     );
     return res.json(rows);
-  } catch (err) {
+  } catch {
     return res.status(500).json({ message: 'Gagal membaca data potensi dari PostgreSQL.' });
   }
 });
@@ -169,7 +191,7 @@ app.post('/api/potensi', requireAdminAuth, async (req, res) => {
       ]
     );
     return res.status(201).json(rows[0]);
-  } catch (err) {
+  } catch {
     return res.status(500).json({ message: 'Gagal menyimpan data potensi ke PostgreSQL.' });
   }
 });
@@ -388,6 +410,13 @@ app.delete('/api/pesan/:id', requireAdminAuth, async (req, res) => {
 });
 
 const PORT = process.env.PORT || 5000;
-app.listen(PORT, () => {
-  console.log(`Bendungan API berjalan di http://localhost:${PORT} (DB: ${USE_POSTGRES ? 'PostgreSQL' : 'JSON fallback'})`);
-});
+if (!process.env.VERCEL) {
+  app.listen(PORT, () => {
+    console.log(
+      `Bendungan API berjalan di http://localhost:${PORT} (DB: ${USE_POSTGRES ? 'PostgreSQL' : 'JSON fallback'
+      })`
+    );
+  });
+}
+
+export default app;
