@@ -22,9 +22,9 @@
       "slug": "perairan-irigasi-dam-paingan",
       "name": "Perairan Irigasi Dam Paingan",
       "category": "Pertanian & Pengairan",
-      "dusun": "Dusun Patoman",
+      "dusun": "Dusun Krajan",
       "excerpt": "Infrastruktur bendungan dan saluran irigasi teknis yang mengaliri kawasan lahan pertanian.",
-      "image_url": "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=900&q=80",
+      "image_url": "/assets/Dam paingan.jpg",
       "featured": true
     }
   ],
@@ -33,17 +33,17 @@
       "slug": "musyawarah-bpd-menyepakati-rancangan-apbdesa-tahun-2027",
       "title": "Musyawarah BPD Menyepakati Rancangan APBDesa Tahun 2027",
       "category": "Pemerintahan & BPD",
-      "published_label": "21 Februari 2026",
+      "published_label": "27 November 2026",
       "excerpt": "Pembahasan kesepakatan bersama antara Pemerintah Desa dan BPD mengenai rancangan anggaran.",
-      "image_url": "https://images.unsplash.com/photo-1517048676732-d65bc937f952?auto=format&fit=crop&w=900&q=80"
+      "image_url": "/assets/berita/Musyawarah BPD Menyepakati APB Des 27 nov.jpg"
     },
     {
       "slug": "kegiatan-posyandu-ilp-pos-1-desa-bendungan",
       "title": "Kegiatan Posyandu ILP Pos 1 Desa Bendungan",
       "category": "Kesehatan & Sosial",
-      "published_label": "01 Desember 2025",
+      "published_label": "1 Desember 2026",
       "excerpt": "Pelayanan kesehatan terpadu meliputi layanan balita, ibu hamil, usia produktif, dan warga lansia.",
-      "image_url": "https://images.unsplash.com/photo-1576091160550-2173dba999ef?auto=format&fit=crop&w=900&q=80"
+      "image_url": "/assets/berita/kegiatan posyandu ILP Pos 1 (1 Desember).jpg"
     }
   ]
 }
